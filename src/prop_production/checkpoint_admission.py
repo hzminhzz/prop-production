@@ -584,6 +584,7 @@ def prepare_reserve(
     next_state = copy.deepcopy(state)
     endpoint = SYNTHETIC_ENDPOINT
     intents = []
+    ids: list[str] = []
     for market in sorted(set(plan["targets"]) | set(next_state["positions"])):
         old, target = (
             decimal(next_state["positions"].get(market, "0")),
@@ -618,6 +619,7 @@ def prepare_reserve(
             )
             for owner, book in plan["pod_targets"].items()
         }
+        ids.append(identity)
         intents.append(
             {
                 "intent_id": identity,
@@ -644,7 +646,6 @@ def prepare_reserve(
                 "account_max_age_ms": cfg["account_max_age_ms"],
             }
         )
-    ids = [intent["intent_id"] for intent in intents]
     decision_record = next_state["checkpoint_decisions"][decision_id]
     next_state.setdefault("checkpoint_market_claims", {}).update(
         claims(next_state, decision_record, decision_id, now_ms)

@@ -78,7 +78,7 @@ def verify(release, source, issuer, market_set, body, **updates):
 def test_pinned_public_157_native_catalog_preserves_dex_scope():
     root = os.environ.get("PROP_RESEARCH_ROOT")
     if not root:
-        pytest.skip("PROP_RESEARCH_ROOT must pin the verified copytrade source")
+        pytest.skip("PROP_RESEARCH_ROOT must pin the verified copytrade source")  # ty: ignore[invalid-argument-type, too-many-positional-arguments]
     path = Path(root) / "docs/FORWARD-PAPER-PROPR-157-THREE-SOCKETS-20261105.json"
     markets = load_display_catalog(
         path,

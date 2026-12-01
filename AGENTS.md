@@ -24,5 +24,5 @@ Account-guarded copytrading execution application. Default mode is **SHADOW / NO
 | Propr read-only evidence (`BrokerGateway`, never derive cash as `equity - unrealized_pnl`) | [docs/NATIVE-CONNECTOR-INTEGRATION.md](docs/NATIVE-CONNECTOR-INTEGRATION.md) |
 | Bybit Demo observer (`BYBIT_MODE=read_only`, dedicated Demo credentials) | [docs/BYBIT-DEMO-INTEGRATION.md](docs/BYBIT-DEMO-INTEGRATION.md) |
 | Read-only session diagnostics (`prop-production session --path`) | [docs/EXECUTION-SESSION-20261111.md](docs/EXECUTION-SESSION-20261111.md) |
-| Local verification (`bash scripts/verify-local.sh app|all`) | [docs/LOCAL-VERIFICATION.md](docs/LOCAL-VERIFICATION.md) |
+| Python changes: locked Ruff → ty → strict mypy → pytest; exact-SHA acceptance (`bash scripts/verify-local.sh app|all`) | [docs/LOCAL-VERIFICATION.md](docs/LOCAL-VERIFICATION.md) |
 | Protected deployment (`deploy/install.sh`, `deployment retire-predecessor`, non-rewinding rollback) | [docs/DEPLOYMENT-RUNBOOK.md](docs/DEPLOYMENT-RUNBOOK.md) |

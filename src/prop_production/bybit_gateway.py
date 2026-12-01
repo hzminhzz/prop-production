@@ -65,15 +65,19 @@ def snapshot_from_bybit_reconciliation(
     buying_power = _finite_decimal(getattr(account, "available_usd", None)) if account else None
 
     financial_complete = bool(getattr(reconciled, "financial_complete", False))
-    if any(
-        v is None
-        for v in (cash, equity, unrealized, initial_margin, maintenance_margin, buying_power)
+    if (
+        cash is None
+        or equity is None
+        or unrealized is None
+        or initial_margin is None
+        or maintenance_margin is None
+        or buying_power is None
     ):
         financial_complete = False
         if "BYBIT_UNIFIED_FINANCE_INCOMPLETE" not in reasons:
             reasons.append("BYBIT_UNIFIED_FINANCE_INCOMPLETE")
     elif (
-        abs(equity - (cash + unrealized)) > Decimal("0.000001")  # type: ignore[operator]
+        abs(equity - (cash + unrealized)) > Decimal("0.000001")
         and "UNIFIED_FINANCE_CONSERVATION_MISMATCH" not in reasons
     ):
         reasons.append("UNIFIED_FINANCE_CONSERVATION_MISMATCH")

@@ -13,7 +13,8 @@ def crash(root, point):
     from test_checkpoint_admission import request, review
     from test_checkpoint_guardian import system
 
-    fixture = system.__wrapped__(Path(root))
+    # pytest 8.4.2 sets __wrapped__ dynamically on FixtureFunctionDefinition.
+    fixture = system.__wrapped__(Path(root))  # ty: ignore[missing-attribute]
     s = next(fixture)
     m, now, outcome = request(s)
     s.guardian.reconcile(now)

@@ -17,7 +17,7 @@ connector = [
 ]
 
 [dependency-groups]
-dev = ["pytest==8.4.2", "ruff==0.14.3", "mypy==1.18.2"]
+dev = ["pytest==8.4.2", "ruff==0.14.3", "mypy==1.18.2", "ty==1.0.0"]
 
 [project.scripts]
 prop-production = "prop_production.cli:main"
@@ -48,3 +48,18 @@ files = ["src", "packages/copytrade-kernel/src"]
 [[tool.mypy.overrides]]
 module = ["connectors.*", "dotenv"]
 ignore_missing_imports = true
+
+[tool.ty.src]
+include = ["src", "packages/copytrade-kernel/src", "scripts", "tests"]
+# The pinned research producer is checked separately by the cross-repository gate.
+exclude = ["tests/checkpoint_paper_producer.py"]
+
+[tool.ty.environment]
+root = ["src", "packages/copytrade-kernel/src", "tests", "."]
+python-version = "3.13"
+
+[tool.ty.rules]
+blanket-ignore-comment = "error"
+
+[tool.ty.analysis]
+respect-type-ignore-comments = false

@@ -13,3 +13,16 @@ dependencies = []
 [tool.mypy]
 strict = true
 python_version = "3.13"
+
+# The parent project owns the pinned tools and full kernel acceptance matrix.
+[tool.ty.src]
+include = ["src"]
+
+[tool.ty.environment]
+python-version = "3.13"
+
+[tool.ty.rules]
+blanket-ignore-comment = "error"
+
+[tool.ty.analysis]
+respect-type-ignore-comments = false

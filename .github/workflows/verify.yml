@@ -19,8 +19,10 @@ jobs:
         with:
           python-version: ${{ matrix.python }}
       - run: uv sync --frozen --group dev
-      - run: uv run --frozen pytest -q
-      - run: uv run --frozen ruff check src tests
-      - run: uv run --frozen mypy
+      - run: uv run --frozen --group dev ruff check src tests scripts
+      - run: uv run --frozen --group dev --extra connector ty check --python-version "${{ matrix.python }}" --output-format concise -v
+      # Complementary strictness: ty 1.0.0 has no no-untyped-call equivalent.
+      - run: uv run --frozen --group dev mypy
+      - run: uv run --frozen --group dev pytest -q
       - run: uv build --no-sources
       - run: uv run --frozen prop-production smoke
