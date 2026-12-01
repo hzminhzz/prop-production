@@ -36,7 +36,7 @@ The existing entrypoint runs:
 
 1. Python 3.13 and 3.14 application suites, including actual signed SQLite exports
    from the pinned research producer for both fixed-k with absent leader NAV and
-   explicit legacy NAV sizing; Ruff, strict mypy, status and synthetic smoke.
+   explicit legacy NAV sizing; Ruff, ty, complementary strict mypy, status and synthetic smoke.
 2. Application wheel/sdist build and whitespace check.
 3. All connector provider tests with the pinned research source available, plus
    connector lint/build. The legacy prospective Combo2 canary is explicitly optional
@@ -58,6 +58,56 @@ Git. Review the actual diff before merging and repeat relevant gates after chang
 `bash scripts/verify-local.sh app` is useful for application-only checks and does
 not establish cross-repository compatibility. `GATE_CLEAN=0` is development-only;
 its output cannot be called clean-revision acceptance. Missing gates stay visible.
+
+## Static source coverage and checker conditions
+
+The root uv lock pins ty 1.0.0. Run the locked static checks before focused tests:
+
+```bash
+uv run --frozen --group dev ruff check src tests scripts
+uv run --frozen --group dev --extra connector ty check --output-format concise -v
+uv run --frozen --group dev mypy
+uv run --frozen --group dev pytest -q tests/test_type_contracts.py
+```
+
+The positive ty scope in `pyproject.toml` covers every Python file in
+`src/`, `packages/copytrade-kernel/src/`, `scripts/`, and `tests/`.
+New files in those directories join the gate automatically. Application, Guardian,
+execution, reconciliation, and all ten shared-kernel modules are checked without
+diagnostic exclusions. `scripts/verify-local.sh` runs ty for Python 3.13 and
+3.14 and refuses an empty indexed scope even when ty itself returns zero.
+It prints the actual indexed count in `LOCAL_TYPES_DONE`.
+
+One file has a separate environment disposition:
+`tests/checkpoint_paper_producer.py` imports the exact pinned research producer
+and its fixtures. It is excluded only from the application-only check; the
+`all` gate checks it explicitly with the pinned research source and tests on
+ty's search path. It is not a production dependency or an unchecked acceptance helper.
+
+Narrow checker limitations with ty 1.0.0 and pytest 8.4.2:
+
+- `tests/test_checkpoint_crash.py` uses pytest's dynamically assigned
+  `FixtureFunctionDefinition.__wrapped__` to execute the fixture in a subprocess.
+  Only that attribute diagnostic is suppressed.
+- The existing `pytest.skip` calls in `test_checkpoint_crosstree.py`,
+  `test_execution_capability_contract.py`, and `test_v4_market_identity.py`,
+  plus `pytest.fail` in `test_release_integrity.py`, trigger incorrect implicit
+  receiver diagnostics on pytest's `_WithException` callable protocol. Only
+  those argument diagnostics are suppressed at the affected calls. Runtime tests
+  retain their original skip/fail behavior.
+
+The adoption is **conditional** on retaining strict mypy 1.18.2 for the existing
+application/kernel scope. ty 1.0.0 has no equivalent to `no-untyped-call`; Ruff
+annotation rules cannot check whether a typed caller invokes an untyped function.
+The executable regression in `tests/test_type_contracts.py` demonstrates both
+ty's limitation and mypy's retained rejection of untyped definitions/calls.
+The same suite proves rejection of argument, return, optional, assignment,
+attribute, protocol, dataclass, and shared-kernel violations. Remove the
+complementary checker only after those guarantees have an equivalent passing gate.
+
+References: [ty migration guide](https://docs.astral.sh/ty/reference/migration/),
+[untyped-call tracking](https://github.com/astral-sh/ty/issues/4381).
+No benchmark or production deployment is part of these engineering checks.
 
 ## Scope and safety
 

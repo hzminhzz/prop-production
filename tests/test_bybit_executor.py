@@ -388,10 +388,10 @@ def test_cli_k_json_reset_time_and_day_start_equity(
     connectors_pkg = ModuleType("connectors")
     connectors_propr = ModuleType("connectors.propr")
     connectors_propr_rest = ModuleType("connectors.propr.rest")
-    connectors_propr_rest.ProprRest = _StubGateway  # type: ignore[attr-defined]
-    connectors_propr_rest.ProprOrderClient = _StubGateway  # type: ignore[attr-defined]
-    connectors_pkg.propr = connectors_propr  # type: ignore[attr-defined]
-    connectors_propr.rest = connectors_propr_rest  # type: ignore[attr-defined]
+    setattr(connectors_propr_rest, "ProprRest", _StubGateway)
+    setattr(connectors_propr_rest, "ProprOrderClient", _StubGateway)
+    setattr(connectors_pkg, "propr", connectors_propr)
+    setattr(connectors_propr, "rest", connectors_propr_rest)
 
     monkeypatch.setenv("PROPR_API_KEY", "k")
     monkeypatch.setitem(sys.modules, "connectors", connectors_pkg)
@@ -535,10 +535,10 @@ def test_rulebook_scale_scales_vanta_10k_floors_and_cli_accepts_vanta_key_id_env
 
     connectors_pkg = ModuleType("connectors")
     connectors_vanta = ModuleType("connectors.vanta")
-    connectors_vanta.VantaConfig = _StubConfig  # type: ignore[attr-defined]
-    connectors_vanta.VantaClient = _StubClient  # type: ignore[attr-defined]
-    connectors_vanta.VantaOrderClient = _StubClient  # type: ignore[attr-defined]
-    connectors_pkg.vanta = connectors_vanta  # type: ignore[attr-defined]
+    setattr(connectors_vanta, "VantaConfig", _StubConfig)
+    setattr(connectors_vanta, "VantaClient", _StubClient)
+    setattr(connectors_vanta, "VantaOrderClient", _StubClient)
+    setattr(connectors_pkg, "vanta", connectors_vanta)
 
     monkeypatch.delenv("VANTA_API_KEY", raising=False)
     monkeypatch.delenv("VANTA_API_SECRET", raising=False)
@@ -635,10 +635,10 @@ def test_cli_vanta_omitted_reset_time_and_rulebook_scale_and_market_load_retry(
 
     connectors_pkg = ModuleType("connectors")
     connectors_vanta = ModuleType("connectors.vanta")
-    connectors_vanta.VantaConfig = _StubConfig  # type: ignore[attr-defined]
-    connectors_vanta.VantaClient = _StubClient  # type: ignore[attr-defined]
-    connectors_vanta.VantaOrderClient = _StubClient  # type: ignore[attr-defined]
-    connectors_pkg.vanta = connectors_vanta  # type: ignore[attr-defined]
+    setattr(connectors_vanta, "VantaConfig", _StubConfig)
+    setattr(connectors_vanta, "VantaClient", _StubClient)
+    setattr(connectors_vanta, "VantaOrderClient", _StubClient)
+    setattr(connectors_pkg, "vanta", connectors_vanta)
 
     monkeypatch.setenv("VANTA_ACCOUNT_ID", "6f1c2e34-9a4b-4c1d-8e2f-1a2b3c4d5e6f")
     monkeypatch.setenv("VANTA_API_KEY", "vk_test_id")

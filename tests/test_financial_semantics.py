@@ -119,6 +119,7 @@ def test_legacy_v1_is_preserved_and_checkpoints_only_after_provider_proof(tmp_pa
     old_head = insert_legacy_genesis(path)
     with Journal(path, "fixture-account") as journal:
         assert journal.verify()["semantic_status"] == "LEGACY_UNVERIFIABLE_V1"
+        assert journal.con is not None
         assert journal.con.execute("SELECT sha FROM events WHERE seq=1").fetchone()[0] == old_head
         with pytest.raises(ValueError, match="LEGACY_FINANCE"):
             journal.update("RESERVE_AND_OUTBOX", 1, lambda state: None)
@@ -147,6 +148,7 @@ def test_legacy_v1_is_preserved_and_checkpoints_only_after_provider_proof(tmp_pa
             expected_head=cutoff_head,
         )
         assert journal.verify()["semantic_status"] == "FORWARD_V2_LEGACY_HISTORY_PRESERVED"
+        assert journal.con is not None
         assert journal.con.execute("SELECT sha FROM events WHERE seq=1").fetchone()[0] == old_head
         assert journal.snapshot()["runtime"]["state"] == "DISARMED"
         assert journal.snapshot()["runtime"]["permit"] is None

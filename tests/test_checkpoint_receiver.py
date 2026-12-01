@@ -241,6 +241,7 @@ def crash_receiver(root, release_body, point):
             if sql == "COMMIT":
                 os.kill(os.getpid(), signal.SIGKILL)
 
+        assert receiver.checkpoint.con is not None
         receiver.checkpoint.con.set_trace_callback(trace)
     now = json.loads(fixture_packet())["payload"]["issued_ms"]
     receiver.ingest(fixture_packet(), now_ms=now)

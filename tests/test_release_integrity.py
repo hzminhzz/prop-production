@@ -176,7 +176,7 @@ def test_activation_and_recovery_share_an_exclusive_lock(tmp_path):
     with release_lock(tmp_path):
         with pytest.raises(BlockingIOError):
             with release_lock(tmp_path):
-                pytest.fail("a competing activation acquired the lock")
+                pytest.fail("a competing activation acquired the lock")  # ty: ignore[invalid-argument-type]
     with release_lock(tmp_path):
         pass
 

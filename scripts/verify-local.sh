@@ -69,9 +69,20 @@ cd "$APP_ROOT"
 for version in 3.13 3.14; do
     printf '\n[app / Python %s]\n' "$version"
     uv sync --python "$version" --frozen --group dev
-    uv run --python "$version" --frozen --group dev pytest -q
-    uv run --python "$version" --frozen --group dev ruff check src tests
+    uv run --python "$version" --frozen --group dev ruff check src tests scripts
+    # Keep native diagnostics and require evidence that ty actually indexed files.
+    types_output="$(uv run --python "$version" --frozen --group dev --extra connector \
+        ty check --python-version "$version" --output-format concise -v 2>&1)" || {
+        printf '%s\n' "$types_output"; exit 1;
+    }
+    printf '%s\n' "$types_output"
+    [[ "$types_output" =~ Indexed\ ([1-9][0-9]*)\ file\(s\) ]] || {
+        printf 'BLOCKED: ty did not check a nonempty source scope\n' >&2; exit 1;
+    }
+    printf 'LOCAL_TYPES_DONE python=%s files=%s checker=ty-1.0.0\n' "$version" "${BASH_REMATCH[1]}"
+    # ty does not yet enforce mypy strict no-untyped-call; retain this protection.
     uv run --python "$version" --frozen --group dev mypy
+    uv run --python "$version" --frozen --group dev pytest -q
     uv run --python "$version" --frozen --group dev prop-production status
     uv run --python "$version" --frozen --group dev prop-production smoke
 done
@@ -86,6 +97,11 @@ if [[ "$MODE" == "all" ]]; then
         .venv/bin/python -m ruff check connectors propr_sdk.py
         uv build --offline --quiet
     )
+    printf '\n[pinned research producer types / %s]\n' "$RESEARCH_SHA"
+    uv run --python 3.13 --frozen --extra connector --group dev ty check \
+        --no-force-exclude tests/checkpoint_paper_producer.py \
+        --extra-search-path "$PROP_RESEARCH_ROOT/src" \
+        --extra-search-path "$PROP_RESEARCH_ROOT/tests" --output-format concise -v
     printf '\n[app + native connector / %s]\n' "$CONNECTOR_SHA"
     PYTHONPATH="$PROP_CONNECTOR_ROOT" uv run --python 3.13 --frozen --extra connector --group dev pytest -q tests/test_native_gateway.py tests/test_propr_gateway.py tests/test_vanta_gateway.py
     printf '\n[Bybit Demo native adapter / %s]\n' "$CONNECTOR_SHA"

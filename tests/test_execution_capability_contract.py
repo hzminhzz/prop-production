@@ -55,7 +55,7 @@ def test_synthetic_broker_and_core_validation_do_not_import_optional_connector(
 def test_exact_native_connector_and_independent_consumer_agree_on_contract(tmp_path):
     configured = os.environ.get("PROP_CONNECTOR_ROOT")
     if not configured:
-        pytest.skip("Set PROP_CONNECTOR_ROOT to the exact connector pin")
+        pytest.skip("Set PROP_CONNECTOR_ROOT to the exact connector pin")  # ty: ignore[invalid-argument-type, too-many-positional-arguments]
     root = Path(configured)
     assert (
         subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=root, text=True).strip()

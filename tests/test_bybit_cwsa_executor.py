@@ -690,10 +690,10 @@ def test_cli_global_defaults_and_hydro_override(tmp_path: Path, monkeypatch: pyt
     connectors_pkg = ModuleType("connectors")
     connectors_propr = ModuleType("connectors.propr")
     connectors_propr_rest = ModuleType("connectors.propr.rest")
-    connectors_propr_rest.ProprRest = _StubRest  # type: ignore[attr-defined]
-    connectors_propr_rest.ProprOrderClient = _StubRest  # type: ignore[attr-defined]
-    connectors_pkg.propr = connectors_propr  # type: ignore[attr-defined]
-    connectors_propr.rest = connectors_propr_rest  # type: ignore[attr-defined]
+    setattr(connectors_propr_rest, "ProprRest", _StubRest)
+    setattr(connectors_propr_rest, "ProprOrderClient", _StubRest)
+    setattr(connectors_pkg, "propr", connectors_propr)
+    setattr(connectors_propr, "rest", connectors_propr_rest)
 
     monkeypatch.setenv("PROPR_API_KEY", "k")
     monkeypatch.setitem(sys.modules, "connectors", connectors_pkg)

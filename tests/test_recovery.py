@@ -72,6 +72,7 @@ def test_sqlite_real_full_error_latches_storage_without_dispatch(tmp_path):
     from prop_production.journal import Journal, StorageUnavailable
 
     with Journal(tmp_path / "full.sqlite", "fixture-account", initialize=True) as journal:
+        assert journal.con is not None
         current = journal.con.execute("PRAGMA page_count").fetchone()[0]
         journal.con.execute(f"PRAGMA max_page_count={current}")
         with pytest.raises(StorageUnavailable):

@@ -9,7 +9,7 @@ import os
 import secrets
 import sqlite3
 import time
-from collections.abc import Iterator
+from collections.abc import Generator
 from contextlib import contextmanager
 from datetime import datetime, timedelta, timezone
 from decimal import ROUND_DOWN, Decimal
@@ -339,7 +339,7 @@ class BybitCwsaExecutor:
         return self._initial
 
     @contextmanager
-    def _connect(self) -> Iterator[sqlite3.Connection]:
+    def _connect(self) -> Generator[sqlite3.Connection]:
         conn = sqlite3.connect(self._state_db, timeout=10.0)
         try:
             conn.execute("PRAGMA journal_mode=DELETE")

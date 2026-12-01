@@ -27,7 +27,7 @@ def test_checkpoint_compatibility_contracts_are_explicit():
 def test_exact_producer_to_sixteen_paper_consumers_and_guardian_readonly_shadow(tmp_path):
     configured = os.environ.get("PROP_RESEARCH_ROOT")
     if not configured:
-        pytest.skip("Set PROP_RESEARCH_ROOT to the exact clean companion pin")
+        pytest.skip("Set PROP_RESEARCH_ROOT to the exact clean companion pin")  # ty: ignore[invalid-argument-type, too-many-positional-arguments]
     root = Path(configured)
     assert (
         subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=root, text=True).strip()
@@ -121,7 +121,7 @@ def test_research_build_manifest_v2_portfolio_release_v2_and_shadow_candidate(tm
 
     configured = os.environ.get("PROP_RESEARCH_ROOT")
     if not configured:
-        pytest.skip("Set PROP_RESEARCH_ROOT to the exact clean companion pin")
+        pytest.skip("Set PROP_RESEARCH_ROOT to the exact clean companion pin")  # ty: ignore[invalid-argument-type, too-many-positional-arguments]
     root = Path(configured)
     assert (
         subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=root, text=True).strip()

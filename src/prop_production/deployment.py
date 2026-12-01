@@ -11,7 +11,7 @@ import shutil
 import sqlite3
 import subprocess
 import time
-from collections.abc import Callable, Iterator
+from collections.abc import Callable, Generator
 from contextlib import closing, contextmanager
 from dataclasses import asdict
 from pathlib import Path
@@ -388,7 +388,7 @@ def _clear_matching_fence(path: Path, evidence_sha: str) -> None:
 
 
 @contextmanager
-def release_lock(opt: Path, inherited_fd: int | None = None) -> Iterator[None]:
+def release_lock(opt: Path, inherited_fd: int | None = None) -> Generator[None]:
     """Serialize manual recovery and activation with the installer's stage lock."""
     lock = opt / ".deployment.lock"
     descriptor = inherited_fd

@@ -305,6 +305,7 @@ def test_ccxt_snapshot_is_guardian_ready_and_fails_closed_on_drift() -> None:
     assert snap.cash == Decimal("10000.00")
     assert snap.unrealized == Decimal("25.50")
     assert snap.equity == Decimal("10025.50")
+    assert snap.cash is not None and snap.unrealized is not None
     assert snap.equity == snap.cash + snap.unrealized
     assert snap.initial_margin == Decimal("1000.00")
     assert snap.maintenance_margin == Decimal("50.00")

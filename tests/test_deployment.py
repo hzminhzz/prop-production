@@ -74,6 +74,7 @@ def test_driver_heartbeat_writes_evidence(tmp_path):
     from prop_production.driver import BoundedReader
 
     worker = subprocess.Popen(["cat"], stdin=subprocess.PIPE, stdout=subprocess.PIPE)
+    assert worker.stdin is not None and worker.stdout is not None
     try:
         write_heartbeat(tmp_path, worker, BoundedReader(worker.stdout.fileno()))
     finally:
@@ -111,7 +112,10 @@ def test_recover_requires_operator_and_incident(tmp_path):
                        {"operator": "op", "incident_id": "INC-1", "evidence_sha": "forged"},
                        {"operator": "op", "incident_id": "INC-1", "evidence_sha": "g" * 64}):
             try:
-                journal.recover("BROKER_UNREACHABLE", 1000, **kwargs)
+                journal.recover(
+                    "BROKER_UNREACHABLE", 1000, operator=kwargs["operator"],
+                    incident_id=kwargs["incident_id"], evidence_sha=kwargs["evidence_sha"],
+                )
                 assert False, f"invalid recovery evidence accepted: {kwargs}"
             except ValueError as error:
                 assert ("RECOVERY_IDENTITY_REQUIRED" in str(error)
